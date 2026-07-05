@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Morning Edit</title>
+<meta name="description" content="A personal daily broadsheet compiled from public news feeds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,700;0,6..72,800;1,6..72,400&family=Libre+Franklin:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBEFE4;        /* salmon broadsheet */
+    --ink:#1B1A19;
+    --maroon:#8A1F2B;
+    --grey:#6B6259;
+    --rule:rgba(27,26,25,.28);
+    --rule-strong:#1B1A19;
+    --panel:#F6E4D4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Libre Franklin',sans-serif;
+    line-height:1.55;
+    padding:0 0 80px;
+    max-width:860px;
+    margin:0 auto;
+  }
+  header{padding:22px 18px 0;text-align:center}
+  .eyebrow{font-size:9.5px;letter-spacing:.28em;font-weight:600;text-transform:uppercase;color:var(--grey)}
+  h1.masthead{
+    font-family:'Newsreader',serif;font-weight:800;
+    font-size:clamp(38px,10vw,66px);line-height:1;letter-spacing:.005em;
+    margin:10px 0 6px;color:var(--maroon);
+  }
+  .tagline{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);font-weight:500}
+  .dateline{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border-top:3px double var(--rule-strong);border-bottom:1px solid var(--rule-strong);
+    margin:16px 0 0;padding:7px 2px;
+    font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;
+  }
+  nav{
+    display:flex;gap:0;overflow-x:auto;padding:0 18px;
+    scrollbar-width:none;position:sticky;top:0;background:var(--paper);z-index:5;
+    border-bottom:2px solid var(--rule-strong);
+  }
+  nav::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;font-size:11px;letter-spacing:.1em;font-weight:600;
+    text-transform:uppercase;padding:13px 14px;border:none;background:transparent;
+    color:var(--grey);cursor:pointer;border-bottom:3px solid transparent;
+    transition:color .15s,border-color .15s;
+  }
+  .tab[aria-selected="true"]{color:var(--maroon);border-bottom-color:var(--maroon)}
+  main{padding:22px 18px}
+  .hero-empty{
+    text-align:center;padding:48px 22px;border:1px solid var(--rule-strong);
+    background:var(--panel);
+  }
+  .hero-empty h2{font-family:'Newsreader',serif;font-weight:700;font-size:26px;margin-bottom:8px}
+  .hero-empty p{font-size:14px;color:var(--grey);max-width:44ch;margin:0 auto 20px}
+  .btn{
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+    background:var(--maroon);color:#FBEFE4;border:1px solid var(--maroon);
+    padding:13px 28px;cursor:pointer;transition:background .15s;
+  }
+  .btn:hover{background:#6E1822}
+  .btn[disabled]{opacity:.55;cursor:wait}
+  .btn.ghost{background:transparent;color:var(--maroon)}
+  .status{
+    font-size:10.5px;color:var(--grey);letter-spacing:.1em;text-transform:uppercase;
+    margin-top:14px;min-height:16px;font-weight:500;
+  }
+  .section-label{
+    display:flex;align-items:center;gap:12px;margin:30px 0 6px;
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;
+    color:var(--maroon);
+  }
+  .section-label::after{content:"";flex:1;height:1px;background:var(--rule-strong)}
+  .lead{border-bottom:1px solid var(--rule-strong);padding-bottom:20px}
+  .lead .kicker{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--maroon);margin-bottom:6px}
+  .lead h2{
+    font-family:'Newsreader',serif;font-weight:800;font-size:clamp(28px,6.5vw,42px);
+    line-height:1.1;margin-bottom:10px;letter-spacing:-.005em;
+  }
+  .lead h2 a{color:inherit;text-decoration:none}
+  .lead p{font-family:'Newsreader',serif;font-size:17px;line-height:1.5;color:#3A342E}
+  .story{padding:16px 0;border-bottom:1px solid var(--rule)}
+  .story h3{font-family:'Newsreader',serif;font-weight:700;font-size:20px;line-height:1.22;margin-bottom:6px}
+  .story h3 a{color:inherit;text-decoration:none}
+  .story h3 a:hover{color:var(--maroon)}
+  .story p{font-size:14px;color:#4A433C}
+  .meta{display:flex;align-items:center;gap:12px;margin-top:9px;flex-wrap:wrap}
+  .chip{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--grey)}
+  .chip::before{content:"— "}
+  .time{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+  a.readmore{
+    font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;
+    color:var(--maroon);text-decoration:none;border-bottom:1px solid var(--maroon);
+  }
+  .desk-grid{display:grid;grid-template-columns:1fr;column-gap:34px}
+  @media (min-width:620px){
+    .desk-grid{grid-template-columns:1fr 1fr}
+    .desk-grid .story:nth-last-child(-n+2){border-bottom:none}
+  }
+  .placeholder{
+    height:70px;background:linear-gradient(100deg,var(--panel) 40%,#FDF6EE 50%,var(--panel) 60%);
+    background-size:200% 100%;animation:shimmer 1.4s infinite;margin:12px 0;
+  }
+  @keyframes shimmer{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){.placeholder{animation:none}}
+  .edition-row{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:17px 2px;border-bottom:1px solid var(--rule);cursor:pointer;
+  }
+  .edition-row h3{font-family:'Newsreader',serif;font-weight:700;font-size:19px}
+  .edition-row span{font-size:10px;color:var(--maroon);letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+  .empty-note{text-align:center;padding:44px 20px;color:var(--grey);font-size:14px}
+  .footer-note{
+    margin-top:38px;padding-top:12px;border-top:1px solid var(--rule);
+    text-align:center;font-size:9.5px;letter-spacing:.14em;color:var(--grey);
+    text-transform:uppercase;font-weight:500;
+  }
+  .back-strip{
+    display:inline-block;margin-bottom:16px;font-size:10px;letter-spacing:.12em;
+    text-transform:uppercase;font-weight:600;color:var(--maroon);cursor:pointer;
+    border-bottom:1px solid var(--maroon);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Your Private Business Daily · Economy · Markets · Companies · Global · Technology</div>
+  <h1 class="masthead">The Morning Edit</h1>
+  <div class="tagline">Compiled from the wire, filed to your archive</div>
+  <div class="dateline">
+    <span id="edition-no">Edition —</span>
+    <span id="dateline-date"></span>
+  </div>
+</header>
+
+<nav id="tabs" role="tablist">
+  <button class="tab" data-view="front" aria-selected="true">Front Page</button>
+  <button class="tab" data-view="economy" aria-selected="false">Economy</button>
+  <button class="tab" data-view="markets" aria-selected="false">Markets</button>
+  <button class="tab" data-view="companies" aria-selected="false">Companies</button>
+  <button class="tab" data-view="global" aria-selected="false">Global</button>
+  <button class="tab" data-view="tech" aria-selected="false">Tech</button>
+  <button class="tab" data-view="archive" aria-selected="false">Archive</button>
+</nav>
+
+<main id="main"></main>
+
+<script>
+/* ================= FEEDS =================
+   Public RSS feeds, grouped by desk. Add or remove freely —
+   each desk tolerates individual feed failures. */
+const DESKS = [
+  {id:'top', label:'Top of the Day', frontOnly:true, feeds:[
+    {src:'Economic Times',   url:'https://economictimes.indiatimes.com/rssfeedstopstories.cms'},
+    {src:'Mint',             url:'https://www.livemint.com/rss/news'},
+    {src:'Moneycontrol',     url:'https://www.moneycontrol.com/rss/latestnews.xml'}
+  ]},
+  {id:'economy', label:'Economy', feeds:[
+    {src:'ET Economy',       url:'https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms'},
+    {src:'Mint Economy',     url:'https://www.livemint.com/rss/economy'},
+    {src:'Bloomberg Economics', url:'https://feeds.bloomberg.com/economics/news.rss'},
+    {src:'BusinessLine',     url:'https://www.thehindubusinessline.com/economy/feeder/default.rss'}
+  ]},
+  {id:'markets', label:'Markets', feeds:[
+    {src:'ET Markets',       url:'https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms'},
+    {src:'Mint Markets',     url:'https://www.livemint.com/rss/markets'},
+    {src:'Bloomberg Markets',url:'https://feeds.bloomberg.com/markets/news.rss'},
+    {src:'Moneycontrol',     url:'https://www.moneycontrol.com/rss/marketreports.xml'}
+  ]},
+  {id:'companies', label:'Companies & Industry', feeds:[
+    {src:'ET Industry',      url:'https://economictimes.indiatimes.com/industry/rssfeeds/13352306.cms'},
+    {src:'Mint Companies',   url:'https://www.livemint.com/rss/companies'},
+    {src:'Moneycontrol',     url:'https://www.moneycontrol.com/rss/business.xml'}
+  ]},
+  {id:'global', label:'Global Economy', feeds:[
+    {src:'BBC Business',     url:'https://feeds.bbci.co.uk/news/business/rss.xml'},
+    {src:'Guardian Business',url:'https://www.theguardian.com/business/rss'},
+    {src:'Bloomberg Politics', url:'https://feeds.bloomberg.com/politics/news.rss'}
+  ]},
+  {id:'tech', label:'Tech & Startups', feeds:[
+    {src:'ET Tech',          url:'https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms'},
+    {src:'Mint Technology',  url:'https://www.livemint.com/rss/technology'},
+    {src:'TechCrunch',       url:'https://techcrunch.com/feed/'}
+  ]}
+];
+const PER_DESK = 6;            // stories kept per desk
+const PROXIES = [              // CORS proxies, tried in order
+  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+  u => 'https://corsproxy.io/?url=' + encodeURIComponent(u)
+];
+
+/* ================= state & dates ================= */
+let state = { edition:null, view:'front', loading:false };
+
+const todayKey = () => {
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+};
+const prettyDate = iso => {
+  const [y,m,d] = iso.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+};
+const timeAgo = ts => {
+  if(!ts) return '';
+  const mins = Math.round((Date.now()-ts)/60000);
+  if(mins < 60) return mins+' min ago';
+  const hrs = Math.round(mins/60);
+  if(hrs < 24) return hrs+' hr ago';
+  return Math.round(hrs/24)+' d ago';
+};
+
+document.getElementById('dateline-date').textContent = prettyDate(todayKey());
+
+/* ================= storage (localStorage) ================= */
+function getEdition(dateKey){
+  try{
+    const v = localStorage.getItem('edition:'+dateKey);
+    return v ? JSON.parse(v) : null;
+  }catch(e){ return null; }
+}
+function saveEdition(ed){
+  try{ localStorage.setItem('edition:'+ed.date, JSON.stringify(ed)); }
+  catch(e){ console.error('save failed (storage may be full)', e); }
+}
+function listEditions(){
+  const out = [];
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith('edition:')) out.push(k.slice(8));
+  }
+  return out.sort().reverse();
+}
+
+/* ================= RSS fetching ================= */
+async function fetchXML(url){
+  let lastErr;
+  for(const wrap of PROXIES){
+    try{
+      const res = await fetch(wrap(url), {signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const text = await res.text();
+      const doc = new DOMParser().parseFromString(text, 'text/xml');
+      if(doc.querySelector('parsererror')) throw new Error('bad XML');
+      return doc;
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error('all proxies failed');
+}
+
+const stripHTML = s => {
+  const d = document.createElement('div');
+  d.innerHTML = s || '';
+  return (d.textContent || '').replace(/\s+/g,' ').trim();
+};
+const truncate = (s,n) => s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '…' : s;
+
+function parseItems(doc, srcName){
+  const items = [];
+  // RSS 2.0
+  doc.querySelectorAll('item').forEach(it=>{
+    const get = t => { const el = it.querySelector(t); return el ? el.textContent.trim() : ''; };
+    const ts = Date.parse(get('pubDate')) || 0;
+    items.push({
+      h: stripHTML(get('title')),
+      s: truncate(stripHTML(get('description')), 170),
+      u: get('link'),
+      src: srcName, ts
+    });
+  });
+  // Atom
+  if(!items.length){
+    doc.querySelectorAll('entry').forEach(it=>{
+      const get = t => { const el = it.querySelector(t); return el ? el.textContent.trim() : ''; };
+      const linkEl = it.querySelector('link[rel="alternate"]') || it.querySelector('link');
+      const ts = Date.parse(get('updated') || get('published')) || 0;
+      items.push({
+        h: stripHTML(get('title')),
+        s: truncate(stripHTML(get('summary') || get('content')), 170),
+        u: linkEl ? (linkEl.getAttribute('href')||'') : '',
+        src: srcName, ts
+      });
+    });
+  }
+  return items.filter(x=>x.h);
+}
+
+async function fetchDesk(desk){
+  const results = await Promise.allSettled(
+    desk.feeds.map(f => fetchXML(f.url).then(doc => parseItems(doc, f.src)))
+  );
+  let all = [];
+  results.forEach(r => { if(r.status==='fulfilled') all = all.concat(r.value); });
+  // de-dupe by headline, newest first, interleave sources a little by sorting on time
+  const seen = new Set();
+  all = all.filter(x => {
+    const k = x.h.toLowerCase();
+    if(seen.has(k)) return false;
+    seen.add(k); return true;
+  }).sort((a,b)=>b.ts-a.ts);
+  return all.slice(0, PER_DESK);
+}
+
+/* ================= compile ================= */
+async function generateEdition(){
+  if(state.loading) return;
+  state.loading = true;
+  const date = todayKey();
+  const ed = { date, sections:{}, no: 'Edition No. '+date.replaceAll('-',''), compiledAt: Date.now() };
+  state.edition = ed;
+  render();
+  for(const desk of DESKS){
+    const el = document.getElementById('gen-status');
+    if(el) el.textContent = 'Compiling '+desk.label+' desk…';
+    try{ ed.sections[desk.id] = await fetchDesk(desk); }
+    catch(e){ console.error(desk.id, e); ed.sections[desk.id] = []; }
+    render();
+  }
+  state.loading = false;
+  const gotAnything = Object.values(ed.sections).some(a=>a && a.length);
+  if(gotAnything) saveEdition(ed);
+  render();
+  if(!gotAnything){
+    const el = document.getElementById('gen-status');
+    if(el) el.textContent = 'Could not reach the feeds — check your connection and recompile.';
+  }
+}
+
+/* ================= rendering ================= */
+const main = document.getElementById('main');
+const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function storyHTML(item, big=false, kicker=''){
+  const link = item.u ? `href="${esc(item.u)}" target="_blank" rel="noopener"` : '';
+  const meta = `<div class="meta">
+      <span class="chip">${esc(item.src)}</span>
+      ${item.ts ? `<span class="time">${timeAgo(item.ts)}</span>` : ''}
+      ${item.u ? `<a class="readmore" href="${esc(item.u)}" target="_blank" rel="noopener">Full report</a>`:''}
+    </div>`;
+  if(big){
+    return `<article class="lead">
+      ${kicker?`<div class="kicker">${esc(kicker)}</div>`:''}
+      <h2><a ${link}>${esc(item.h)}</a></h2>
+      ${item.s?`<p>${esc(item.s)}</p>`:''}
+      ${meta}
+    </article>`;
+  }
+  return `<article class="story">
+    <h3><a ${link}>${esc(item.h)}</a></h3>
+    ${item.s?`<p>${esc(item.s)}</p>`:''}
+    ${meta}
+  </article>`;
+}
+
+function deskBlock(label, items, limit, grid){
+  let inner;
+  if(items === undefined && state.loading){
+    inner = '<div class="placeholder"></div><div class="placeholder"></div>';
+  } else if(!items || !items.length){
+    inner = state.loading ? '<div class="placeholder"></div>' :
+      '<p class="empty-note">No stories filed to this desk. Recompile to retry.</p>';
+  } else {
+    const list = limit ? items.slice(0,limit) : items;
+    const stories = list.map(it=>storyHTML(it)).join('');
+    inner = grid ? `<div class="desk-grid">${stories}</div>` : stories;
+  }
+  return `<div class="section-label">${label}</div>${inner}`;
+}
+
+function render(){
+  const v = state.view;
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected', t.dataset.view===v ? 'true':'false'));
+  const ed = state.edition;
+  document.getElementById('edition-no').textContent = ed ? ed.no : 'Edition —';
+  if(ed && ed.date) document.getElementById('dateline-date').textContent = prettyDate(ed.date);
+
+  if(v === 'archive'){ renderArchive(); return; }
+
+  if(!ed){
+    main.innerHTML = `<div class="hero-empty">
+      <h2>Today’s edition has not been compiled</h2>
+      <p>Compile the paper to pull the latest headlines from The Economic Times, Mint, Bloomberg, Moneycontrol, BusinessLine and more — across Economy, Markets, Companies, Global and Tech desks — and file them to your archive.</p>
+      <button class="btn" id="gen-btn">Compile Today’s Edition</button>
+      <div class="status" id="gen-status"></div>
+    </div>`;
+    document.getElementById('gen-btn').onclick = generateEdition;
+    return;
+  }
+
+  const s = ed.sections || {};
+  const isOld = ed.date !== todayKey();
+  let html = '';
+  if(isOld) html += `<span class="back-strip" id="back-today">← Return to today’s edition</span>`;
+
+  if(v === 'front'){
+    const lead = (s.top && s.top[0]) || (s.economy && s.economy[0]) || (s.markets && s.markets[0]);
+    if(lead) html += storyHTML(lead, true, 'Lead Story');
+    else if(state.loading) html += '<div class="placeholder" style="height:120px"></div>';
+    html += deskBlock('In Brief', s.top ? s.top.slice(1) : s.top, 3, true);
+    html += deskBlock('Economy', s.economy, 2, true);
+    html += deskBlock('Markets', s.markets, 2, true);
+    html += deskBlock('Companies & Industry', s.companies, 2, true);
+    html += deskBlock('Global Economy', s.global, 2, true);
+    html += deskBlock('Tech & Startups', s.tech, 2, true);
+    if(!state.loading && !isOld){
+      html += `<div style="text-align:center;margin-top:30px">
+        <button class="btn ghost" id="regen-btn">Recompile Today’s Edition</button>
+        <div class="status" id="gen-status"></div>
+      </div>`;
+    } else if(state.loading){
+      html += `<div class="status" id="gen-status" style="text-align:center"></div>`;
+    }
+  } else {
+    const desk = DESKS.find(x=>x.id===v);
+    html += deskBlock(desk.label, s[desk.id]);
+  }
+  html += `<div class="footer-note">Headlines via publishers’ public RSS feeds · Follow the links for full reporting</div>`;
+  main.innerHTML = html;
+  const rb = document.getElementById('regen-btn'); if(rb) rb.onclick = generateEdition;
+  const bt = document.getElementById('back-today'); if(bt) bt.onclick = loadToday;
+}
+
+function renderArchive(){
+  const dates = listEditions();
+  if(!dates.length){
+    main.innerHTML = `<p class="empty-note">The archive is empty. Compile your first edition and it will be filed here.</p>`;
+    return;
+  }
+  main.innerHTML = `<div class="section-label">Back Issues</div>` +
+    dates.map(d=>`<div class="edition-row" data-date="${d}">
+      <h3>${prettyDate(d)}</h3><span>Open</span>
+    </div>`).join('') +
+    `<div class="footer-note">Editions are stored in this browser · Clearing site data clears the archive</div>`;
+  main.querySelectorAll('.edition-row').forEach(row=>{
+    row.onclick = ()=>{
+      const ed = getEdition(row.dataset.date);
+      if(ed){ state.edition = ed; state.view='front'; render(); }
+    };
+  });
+}
+
+function loadToday(){
+  state.view = 'front';
+  state.edition = getEdition(todayKey());
+  render();
+}
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const t = e.target.closest('.tab'); if(!t) return;
+  state.view = t.dataset.view;
+  render();
+});
+
+loadToday();
+</script>
+</body>
+</html>
